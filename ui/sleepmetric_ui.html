@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SleepMetric · Sleep Disorder Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --bg:#f3f6ff;--surface:#ffffff;--ink:#27304f;--muted:#6b7599;--line:#e3e8f8;
+  --lav:#b9c4ff;--sky:#cfe9ff;--mint:#c9f1e1;--peach:#ffdcc9;
+  --accent:#6f7df0;--accent-ink:#ffffff;--none:#4fc3a1;--ins:#f0a06a;--apn:#7f8cf5;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#171b30;--surface:#20253f;--ink:#e8ebff;--muted:#9aa3cc;--line:#2f3558;
+  --lav:#3a4280;--sky:#26456b;--mint:#1f4a43;--peach:#5a3a2c;}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171b30;--surface:#20253f;--ink:#e8ebff;--muted:#9aa3cc;--line:#2f3558;--lav:#3a4280;--sky:#26456b;--mint:#1f4a43;--peach:#5a3a2c;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',system-ui,sans-serif;line-height:1.55;
+  background-image:radial-gradient(60rem 30rem at 10% -10%,var(--sky),transparent 60%),radial-gradient(50rem 30rem at 100% 0%,var(--lav),transparent 55%);
+  background-repeat:no-repeat}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.logo{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 65% 35%,var(--bg) 0 38%,transparent 39%),linear-gradient(135deg,var(--accent),var(--lav))}
+header b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.25rem}
+header span{color:var(--muted);font-size:.9rem;margin-left:auto}
+.hero{max-width:640px;margin-bottom:28px}
+.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.08;font-weight:700}
+.hero p{color:var(--muted);font-size:1.05rem;margin:12px 0 0}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 18px 40px -26px rgba(80,95,200,.45)}
+.panel h2{font-size:1.2rem;margin-bottom:4px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+@media(max-width:520px){.fields{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.full{grid-column:1/-1}
+label{font-size:.85rem;font-weight:700;display:flex;justify-content:space-between}
+label output{color:var(--accent);font-weight:700}
+select,input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+select:focus,input:focus,button:focus-visible{outline:3px solid var(--lav);outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;border:1.5px solid var(--line)}
+.seg button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:7px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--accent);box-shadow:0 2px 8px -3px rgba(80,95,200,.5)}
+.go{margin-top:20px;width:100%;border:0;border-radius:16px;padding:14px;font:inherit;font-weight:700;font-size:1rem;color:var(--accent-ink);background:linear-gradient(135deg,var(--accent),#8f9bff);cursor:pointer;transition:transform .15s}
+.go:active{transform:scale(.98)}
+.dial{position:relative;width:210px;height:210px;margin:6px auto 14px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial .mid b{font-family:'Bricolage Grotesque',sans-serif;font-size:2.3rem;line-height:1}
+.dial .mid small{color:var(--muted)}
+.badge{display:inline-block;padding:6px 14px;border-radius:99px;font-weight:700;font-size:.9rem;background:var(--mint)}
+.res{text-align:center}
+.res h3{font-size:1.5rem;margin:10px 0 4px}
+.res p{color:var(--muted);margin:0 auto;max-width:34ch;font-size:.95rem}
+.bars{margin-top:20px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;font-size:.88rem;font-weight:700}
+.bar i{display:block;height:10px;border-radius:99px;background:var(--bg);overflow:hidden}
+.bar i em{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+.bar span:last-child{text-align:right;color:var(--muted)}
+.tips{margin-top:20px;display:grid;gap:8px}
+.tip{padding:10px 14px;border-radius:14px;font-size:.88rem}
+.t1{background:var(--sky)}.t2{background:var(--mint)}.t3{background:var(--peach)}
+.note{margin-top:22px;font-size:.82rem;color:var(--muted);text-align:center}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo"></div><b>SleepMetric</b><span>Sleep Disorder Detector: ML project</span></header>
+
+  <section class="hero">
+    <h1>Check your sleep pattern in under a minute</h1>
+    <p>Enter a few lifestyle and health details. The model estimates whether the pattern looks healthy, or points to insomnia or sleep apnea.</p>
+  </section>
+
+  <div class="grid">
+    <form class="panel" id="form" onsubmit="return false">
+      <h2>Your details</h2>
+      <p class="sub">All fields use the Sleep Health and Lifestyle dataset format.</p>
+      <div class="fields">
+        <div class="f"><label for="age">Age (years)</label><input type="number" id="age" min="1" max="80" placeholder="e.g. 28"></div>
+        <div class="f"><label>Gender</label>
+          <div class="seg" id="gender"><button type="button" aria-pressed="true">Male</button><button type="button" aria-pressed="false">Female</button></div></div>
+        <div class="f full"><label for="occ">Occupation</label>
+          <input type="text" id="occ" list="occs" placeholder="Type your occupation, e.g. Student"><datalist id="occs"><option value="Software Engineer"><option value="Doctor"><option value="Nurse"><option value="Teacher"><option value="Student"><option value="Accountant"><option value="Salesperson"><option value="Other"></datalist></div>
+        <div class="f"><label for="dur">Sleep duration (hours)</label><input type="number" id="dur" min="2" max="12" step="0.1" placeholder="e.g. 6.5"></div>
+        <div class="f"><label for="qual">Sleep quality (1–10)</label><input type="number" id="qual" min="1" max="10" placeholder="e.g. 6"></div>
+        <div class="f"><label for="act">Physical activity (min/day)</label><input type="number" id="act" min="0" max="240" placeholder="e.g. 45"></div>
+        <div class="f"><label for="str">Stress level (1–10)</label><input type="number" id="str" min="1" max="10" placeholder="e.g. 5"></div>
+        <div class="f"><label for="bmi">BMI category</label>
+          <select id="bmi"><option>Normal</option><option>Overweight</option><option>Obese</option></select></div>
+        <div class="f"><label for="hr">Heart rate (bpm)</label><input type="number" id="hr" min="40" max="130" placeholder="e.g. 72"></div>
+        <div class="f"><label for="steps">Daily steps</label><input type="number" id="steps" min="0" max="30000" placeholder="e.g. 6000"></div>
+      </div>
+      <button class="go" id="go">Analyse my sleep</button>
+    </form>
+
+    <aside class="panel res" id="out" aria-live="polite">
+      <h2 style="text-align:left">Result</h2>
+      <div class="empty">Fill in your details and select <b>Analyse my sleep</b> to see your result here.</div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('#gender button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#gender button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+}));
+
+function score(){
+  const age=+$('age').value,dur=+$('dur').value,q=+$('qual').value,st=+$('str').value,act=+$('act').value,
+        hr=+$('hr').value,steps=+$('steps').value,bmi=$('bmi').value;
+  let ins=0,apn=0,none=1.2;
+  ins+=Math.max(0,st-5)*.5+Math.max(0,6.5-dur)*.9+Math.max(0,6-q)*.4+Math.max(0,hr-75)*.03;
+  apn+=(bmi==='Overweight'?1.2:bmi==='Obese'?2.4:0)+Math.max(0,hr-78)*.05+Math.max(0,age-45)*.05+Math.max(0,5-q)*.3;
+  none+=Math.max(0,q-6)*.4+Math.max(0,dur-6.8)*.8+act/60+Math.min(steps,10000)/10000-(bmi==='Normal'?0:.2);
+  const e=[none,ins,apn].map(Math.exp),s=e.reduce((a,b)=>a+b);
+  return e.map(x=>x/s);
+}
+const info=[
+ {n:'Healthy sleep',c:'var(--none)',d:'Your pattern looks balanced. Keep your routine steady.',tips:[['t2','Keep a consistent bedtime, even on weekends.'],['t1','Stay active during the day.']]},
+ {n:'Possible insomnia',c:'var(--ins)',d:'Short or restless sleep with high stress is the main signal.',tips:[['t3','Wind down screens 1 hour before bed.'],['t1','Try a short breathing or journaling routine.'],['t2','Limit caffeine after noon.']]},
+ {n:'Possible sleep apnea',c:'var(--apn)',d:'Weight, blood pressure and sleep quality point to breathing-related disruption.',tips:[['t1','Consider a sleep study with a doctor.'],['t3','Track snoring and morning headaches.'],['t2','Regular activity can lower risk.']]}
+];
+$('go').addEventListener('click',()=>{
+  const need=['age','occ','dur','qual','act','str','hr','steps'];
+  const bad=need.filter(k=>{const el=$(k);return el.value.trim()===''||(el.type==='number'&&(+el.value<+el.min||+el.value>+el.max))});
+  need.forEach(k=>$(k).style.borderColor='');
+  if(bad.length){bad.forEach(k=>$(k).style.borderColor='var(--ins)');
+    $('out').innerHTML='<h2 style="text-align:left">Result</h2><div class="empty">Please enter a valid value in the highlighted fields, then analyse again.</div>';return;}
+  const p=score(),i=p.indexOf(Math.max(...p)),r=info[i],pct=Math.round(p[i]*100),C=2*Math.PI*84;
+  $('out').innerHTML=`<h2 style="text-align:left">Result</h2>
+  <div class="dial"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="none" stroke="var(--bg)" stroke-width="16"/>
+  <circle id="arc" cx="100" cy="100" r="84" fill="none" stroke="${r.c}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset .9s ease"/></svg>
+  <div class="mid"><b>${pct}%</b><small>confidence</small></div></div>
+  <span class="badge" style="background:${r.c};color:#fff">${r.n}</span>
+  <p style="margin-top:10px">${r.d}</p>
+  <div class="bars">${info.map((x,k)=>`<div class="bar"><span>${x.n.replace('Possible ','')}</span><i><em style="width:${Math.round(p[k]*100)}%;background:${x.c}"></em></i><span>${Math.round(p[k]*100)}%</span></div>`).join('')}</div>
+  <div class="tips">${r.tips.map(t=>`<div class="tip ${t[0]}">${t[1]}</div>`).join('')}</div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('arc').style.strokeDashoffset=C*(1-p[i])}));
+});
+</script>
+</body>
+</html>

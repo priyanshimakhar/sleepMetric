@@ -1,0 +1,20 @@
+{
+  "best_model": "Logistic Regression",
+  "results": {
+    "Logistic Regression": {
+      "cv_f1": 0.8671,
+      "test_accuracy": 0.8967,
+      "test_f1_macro": 0.8545
+    },
+    "Random Forest": {
+      "cv_f1": 0.8656,
+      "test_accuracy": 0.89,
+      "test_f1_macro": 0.8455
+    },
+    "Gradient Boosting": {
+      "cv_f1": 0.8652,
+      "test_accuracy": 0.88,
+      "test_f1_macro": 0.8304
+    }
+  }
+}
